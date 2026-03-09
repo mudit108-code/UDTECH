@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NexEra — Technology for a Better Future</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#040c10;--surface:#091318;--surface2:#0f1e26;--surface3:#152530;
+  --border:rgba(0,230,180,0.1);--border2:rgba(0,170,255,0.1);
+  --accent:#00e6b4;--accent2:#00aaff;--accent3:#ff6b35;--accent4:#c084fc;
+  --text:#eef6f2;--muted:#7a9e94;--muted2:#4a6e64;
+  --font-h:'Syne',sans-serif;--font-b:'Outfit',sans-serif;--radius:14px;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:18px;line-height:1.7;overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+#cur-dot,#cur-ring{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+#cur-dot{width:9px;height:9px;background:var(--accent);top:0;left:0;}
+#cur-ring{width:40px;height:40px;border:1.5px solid rgba(0,230,180,.6);top:0;left:0;transition:width .2s,height .2s;}
+body.cur-hover #cur-ring{width:60px;height:60px;border-color:var(--accent);}
+
+/* NOISE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:.45;}
+
+/* PROGRESS BAR */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:9999;width:0%;transition:width .1s;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 5vw;background:rgba(4,12,16,.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);z-index:500;transition:padding .3s;}
+nav.scrolled{padding:.7rem 5vw;}
+.nav-logo{font-family:var(--font-h);font-weight:800;font-size:1.5rem;letter-spacing:-.03em;color:var(--accent);}
+.nav-logo span{color:var(--text);}
+.nav-links{display:flex;gap:2rem;list-style:none;align-items:center;}
+.nav-links a{font-size:1rem;font-weight:500;text-decoration:none;color:var(--muted);position:relative;transition:color .3s;cursor:none;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1.5px;background:var(--accent);transition:width .3s;}
+.nav-links a:hover{color:var(--accent);}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{background:var(--accent)!important;color:var(--bg)!important;padding:.45rem 1.3rem!important;border-radius:6px;font-weight:700!important;}
+.nav-cta::after{display:none!important;}
+.nav-cta:hover{background:#00ffcc!important;}
+#nav-clock{font-family:var(--font-h);font-size:.85rem;color:var(--accent);letter-spacing:.08em;padding:.3rem .8rem;border:1px solid var(--border);border-radius:40px;}
+
+/* PAGE SYSTEM */
+.page{display:none;}.page.active{display:block;}
+.page-overlay{position:fixed;inset:0;background:var(--bg);z-index:400;pointer-events:none;opacity:0;transition:opacity .35s;}
+.page-overlay.active{opacity:1;pointer-events:all;}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .75s,transform .75s;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .75s,transform .75s;}
+.reveal-left.visible{opacity:1;transform:translateX(0);}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .75s,transform .75s;}
+.reveal-right.visible{opacity:1;transform:translateX(0);}
+
+/* SHARED */
+.tag{display:inline-block;font-size:.82rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;}
+.section-title{font-family:var(--font-h);font-size:clamp(2.2rem,4.5vw,3.6rem);font-weight:800;line-height:1.05;letter-spacing:-.03em;margin-bottom:1.4rem;}
+.section-sub{font-size:1.1rem;color:var(--muted);font-weight:300;line-height:1.8;margin-bottom:2rem;}
+em.hi{font-style:normal;color:var(--accent);}
+em.hi2{font-style:normal;color:var(--accent2);}
+em.hi3{font-style:normal;color:var(--accent3);}
+
+.btn-primary{display:inline-flex;align-items:center;gap:.5rem;background:var(--accent);color:var(--bg);padding:.95rem 2.5rem;border-radius:8px;font-family:var(--font-h);font-weight:700;font-size:1.05rem;text-decoration:none;border:none;cursor:none;transition:transform .2s,box-shadow .2s,background .2s;box-shadow:0 0 35px rgba(0,230,180,.2);}
+.btn-primary:hover{transform:translateY(-3px);background:#00ffcc;box-shadow:0 0 55px rgba(0,230,180,.4);}
+.btn-ghost{display:inline-flex;align-items:center;gap:.5rem;background:transparent;color:var(--text);padding:.95rem 2.5rem;border-radius:8px;font-family:var(--font-h);font-weight:600;font-size:1.05rem;text-decoration:none;border:1px solid var(--border);cursor:none;transition:border-color .2s,color .2s,transform .2s;}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px);}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9rem 6vw 5rem;position:relative;overflow:hidden;}
+#hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,230,180,.034) 1px,transparent 1px),linear-gradient(90deg,rgba(0,230,180,.034) 1px,transparent 1px);background-size:64px 64px;animation:gridMove 25s linear infinite;}
+@keyframes gridMove{from{background-position:0 0;}to{background-position:64px 64px;}}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;animation:orbFloat 9s ease-in-out infinite;}
+.orb-1{width:600px;height:600px;background:rgba(0,230,180,.06);top:-150px;left:-150px;}
+.orb-2{width:500px;height:500px;background:rgba(0,170,255,.06);bottom:-100px;right:-100px;animation-delay:-3.5s;}
+.orb-3{width:350px;height:350px;background:rgba(192,132,252,.05);top:40%;left:50%;transform:translate(-50%,-50%);animation-delay:-7s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(25px,-18px) scale(1.04);}66%{transform:translate(-18px,25px) scale(.96);}}
+
+.hero-badge{display:inline-flex;align-items:center;gap:.7rem;background:rgba(0,230,180,.06);border:1px solid rgba(0,230,180,.2);padding:.55rem 1.4rem;border-radius:40px;font-size:1rem;color:var(--accent);font-weight:500;margin-bottom:2rem;opacity:0;animation:fadeUp .8s .2s forwards;position:relative;z-index:1;}
+.badge-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.8s ease-in-out infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,230,180,.5);}50%{box-shadow:0 0 0 9px rgba(0,230,180,0);}}
+
+h1{font-family:var(--font-h);font-size:clamp(3.2rem,8.5vw,8rem);font-weight:800;line-height:1.0;letter-spacing:-.04em;margin-bottom:1.8rem;position:relative;z-index:1;opacity:0;animation:fadeUp .9s .4s forwards;}
+.hero-sub{max-width:620px;font-size:1.25rem;font-weight:300;color:var(--muted);margin:0 auto 3.2rem;position:relative;z-index:1;opacity:0;animation:fadeUp .9s .6s forwards;}
+.hero-btns{display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:center;position:relative;z-index:1;opacity:0;animation:fadeUp .9s .8s forwards;}
+
+.scroll-hint{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.6rem;color:var(--muted);font-size:.88rem;letter-spacing:.12em;text-transform:uppercase;opacity:0;animation:fadeIn 1s 1.8s forwards;}
+.scroll-line{width:1px;height:55px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrollPulse 2.2s ease-in-out infinite;}
+@keyframes scrollPulse{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* TICKER */
+.ticker-wrap{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(0,230,180,.025);padding:.75rem 0;}
+.ticker{display:flex;gap:3.5rem;animation:tickerMove 35s linear infinite;white-space:nowrap;}
+.ticker span{font-size:.95rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.8rem;}
+.ticker span::before{content:'◆';color:var(--accent);font-size:.55rem;}
+@keyframes tickerMove{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* STATS */
+.stats-band{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border);}
+.stat{padding:3rem 2rem;text-align:center;border-right:1px solid var(--border);position:relative;overflow:hidden;cursor:default;transition:background .3s;}
+.stat:last-child{border-right:none;}
+.stat:hover{background:rgba(0,230,180,.03);}
+.stat-num{font-family:var(--font-h);font-size:3.2rem;font-weight:800;color:var(--accent);display:block;line-height:1;margin-bottom:.4rem;}
+.stat-label{font-size:.95rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.stat-desc{font-size:.88rem;color:var(--muted2);margin-top:.35rem;}
+
+/* ABOUT */
+#about{padding:9rem 6vw;display:grid;grid-template-columns:1fr 1fr;gap:7rem;align-items:center;}
+.about-body{color:var(--muted);font-size:1.12rem;font-weight:300;line-height:1.9;margin-bottom:1.5rem;}
+.about-pillars{display:flex;flex-direction:column;gap:.85rem;margin:2rem 0;}
+.pillar{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.4rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;font-size:1.05rem;font-weight:500;transition:border-color .3s,transform .25s,background .3s;cursor:default;}
+.pillar:hover{border-color:rgba(0,230,180,.35);transform:translateX(6px);background:var(--surface3);}
+.pillar-icon{font-size:1.35rem;width:36px;text-align:center;}
+.about-visual{position:relative;height:470px;}
+.av-card{position:absolute;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1.7rem;transition:transform .35s,box-shadow .35s;}
+.av-card:hover{transform:translateY(-6px);box-shadow:0 24px 70px rgba(0,0,0,.5);}
+.av-main{width:78%;left:11%;top:0;background:linear-gradient(135deg,#0d2030,#071520);}
+.av-float-1{width:45%;bottom:12%;left:0;border-color:rgba(0,230,180,.2);background:rgba(0,230,180,.04);}
+.av-float-2{width:45%;bottom:2%;right:0;border-color:rgba(0,170,255,.2);background:rgba(0,170,255,.04);}
+.av-icon{width:42px;height:42px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:.9rem;}
+.av-card-title{font-family:var(--font-h);font-size:1.1rem;font-weight:700;margin-bottom:.4rem;}
+.av-card-text{font-size:.95rem;color:var(--muted);line-height:1.5;}
+.mini-bar{display:flex;flex-direction:column;gap:.65rem;margin-top:1.1rem;}
+.bar-row{display:flex;align-items:center;gap:.9rem;font-size:.9rem;color:var(--muted);}
+.bar-track{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:barGrow 1.8s ease forwards;}
+@keyframes barGrow{from{width:0;}}
+
+/* MISSION BAND */
+.mission-band{padding:5.5rem 6vw;background:linear-gradient(135deg,rgba(0,230,180,.04),rgba(0,170,255,.04));border-top:1px solid var(--border);border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.mission-quote{font-family:var(--font-h);font-size:clamp(1.6rem,3vw,2.5rem);font-weight:700;line-height:1.2;letter-spacing:-.02em;border-left:3px solid var(--accent);padding-left:1.8rem;}
+.mission-list{display:flex;flex-direction:column;gap:1.2rem;}
+.mitem{display:flex;gap:1.2rem;align-items:flex-start;padding:1.3rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;transition:border-color .3s,transform .2s;}
+.mitem:hover{border-color:rgba(0,230,180,.3);transform:translateX(5px);}
+.mitem-icon{font-size:1.6rem;margin-top:.1rem;}
+.mitem-title{font-family:var(--font-h);font-size:1.08rem;font-weight:700;margin-bottom:.25rem;}
+.mitem-text{font-size:.98rem;color:var(--muted);}
+
+/* TECH */
+#tech{padding:8rem 6vw;text-align:center;}
+.tech-header{max-width:600px;margin:0 auto 4rem;}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1.1rem;max-width:920px;margin:0 auto;}
+.tech-item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:2rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.75rem;transition:border-color .3s,transform .25s,background .3s;cursor:default;}
+.tech-item:hover{border-color:var(--accent);transform:translateY(-5px);background:var(--surface3);}
+.ti-icon{font-size:2.2rem;}
+.ti-name{font-size:1rem;font-weight:600;}
+.ti-sub{font-size:.85rem;color:var(--muted);}
+
+/* SERVICES */
+#services{padding:8rem 6vw 4rem;}
+.services-header{text-align:center;max-width:640px;margin:0 auto 4.5rem;}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.service-card{background:var(--surface);padding:2.8rem;position:relative;overflow:hidden;transition:background .3s;}
+.service-card:hover{background:var(--surface2);}
+.service-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transition:transform .4s;transform-origin:left;}
+.service-card:hover::before{transform:scaleX(1);}
+.s-num{font-family:var(--font-h);font-size:.78rem;letter-spacing:.18em;color:var(--muted2);margin-bottom:1.5rem;display:block;}
+.s-icon{font-size:2.3rem;margin-bottom:1.2rem;display:block;transition:transform .3s;}
+.service-card:hover .s-icon{transform:scale(1.15);}
+.s-title{font-family:var(--font-h);font-size:1.3rem;font-weight:700;margin-bottom:.8rem;letter-spacing:-.02em;}
+.s-desc{font-size:1.02rem;color:var(--muted);line-height:1.75;}
+.s-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.4rem;}
+.s-tag{background:rgba(0,230,180,.07);border:1px solid rgba(0,230,180,.15);color:var(--accent);border-radius:20px;padding:.22rem .9rem;font-size:.82rem;font-weight:500;}
+.s-arrow{display:inline-flex;align-items:center;gap:.4rem;font-size:.95rem;color:var(--accent);margin-top:1.5rem;font-weight:600;opacity:0;transition:opacity .3s,gap .3s;}
+.service-card:hover .s-arrow{opacity:1;gap:.7rem;}
+
+/* IMPACT */
+#impact{padding:6.5rem 6vw;background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.impact-inner{display:grid;grid-template-columns:1fr 2fr;gap:5rem;align-items:start;}
+.impact-live-badge{display:inline-flex;align-items:center;gap:.6rem;background:rgba(255,107,53,.1);border:1px solid rgba(255,107,53,.25);color:var(--accent3);padding:.45rem 1.1rem;border-radius:40px;font-size:.88rem;font-weight:600;margin-bottom:1.5rem;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);animation:pulse 1.5s ease-in-out infinite;}
+.impact-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;}
+.impact-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1.9rem;transition:transform .3s,border-color .3s;}
+.impact-card:hover{transform:translateY(-4px);border-color:rgba(0,230,180,.3);}
+.ic-val{font-family:var(--font-h);font-size:2.1rem;font-weight:800;color:var(--accent);line-height:1;margin-bottom:.3rem;}
+.ic-label{font-size:.95rem;color:var(--muted);margin-bottom:.8rem;}
+.ic-bar{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.ic-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;}
+.ic-trend{display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;margin-top:.7rem;font-weight:600;}
+.trend-up{color:#4ade80;}
+
+/* TESTIMONIALS */
+#testimonials{padding:8rem 6vw;}
+.testi-header{text-align:center;max-width:560px;margin:0 auto 4rem;}
+.testi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;}
+.testi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;position:relative;transition:transform .3s,border-color .3s;}
+.testi-card:hover{transform:translateY(-5px);border-color:rgba(0,230,180,.25);}
+.testi-card::before{content:'"';position:absolute;top:1.2rem;right:1.8rem;font-family:var(--font-h);font-size:5rem;color:var(--accent);opacity:.12;line-height:1;}
+.testi-stars{color:#fbbf24;font-size:1.1rem;margin-bottom:1rem;letter-spacing:.1em;}
+.testi-text{font-size:1.03rem;color:var(--muted);line-height:1.8;margin-bottom:1.8rem;font-style:italic;}
+.testi-author{display:flex;align-items:center;gap:.9rem;}
+.testi-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:var(--bg);flex-shrink:0;}
+.testi-name{font-family:var(--font-h);font-weight:700;font-size:1.05rem;}
+.testi-role{font-size:.88rem;color:var(--muted);}
+
+/* FAQ */
+#faq{padding:7.5rem 6vw;background:var(--surface);border-top:1px solid var(--border);}
+.faq-inner{display:grid;grid-template-columns:1fr 1.5fr;gap:6rem;align-items:start;}
+.faq-list{display:flex;flex-direction:column;gap:.85rem;}
+.faq-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.faq-q{width:100%;background:none;border:none;display:flex;align-items:center;justify-content:space-between;padding:1.5rem 1.7rem;font-family:var(--font-b);font-size:1.08rem;font-weight:500;color:var(--text);cursor:none;text-align:left;transition:color .3s;}
+.faq-q:hover{color:var(--accent);}
+.faq-chevron{width:24px;height:24px;border:1.5px solid var(--muted2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--muted);flex-shrink:0;transition:transform .35s,border-color .3s,background .3s;}
+.faq-item.open .faq-chevron{transform:rotate(180deg);border-color:var(--accent);background:rgba(0,230,180,.1);color:var(--accent);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s cubic-bezier(.4,0,.2,1),padding .3s;font-size:1rem;color:var(--muted);line-height:1.85;padding:0 1.7rem;}
+.faq-item.open .faq-a{max-height:200px;padding:0 1.7rem 1.5rem;}
+
+/* CONTACT */
+#contact{padding:8rem 6vw;}
+.contact-wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:6rem;align-items:start;}
+.contact-body{font-size:1.12rem;color:var(--muted);font-weight:300;line-height:1.9;margin-bottom:2.5rem;}
+.india-map-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1.6rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1.4rem;transition:border-color .3s;}
+.india-map-card:hover{border-color:rgba(0,230,180,.3);}
+.india-flag{font-size:2.8rem;}
+.india-info .country{font-family:var(--font-h);font-weight:700;font-size:1.15rem;}
+.india-info .city{font-size:1rem;color:var(--muted);}
+.india-info .ist-time{font-size:.9rem;color:var(--accent);margin-top:.2rem;font-weight:500;}
+.contact-info{display:flex;flex-direction:column;gap:1rem;}
+.c-item{display:flex;align-items:flex-start;gap:1.2rem;padding:1.2rem 1.4rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;transition:border-color .3s,transform .25s;}
+.c-item:hover{border-color:rgba(0,230,180,.35);transform:translateX(5px);}
+.c-icon{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;}
+.c-label{font-size:.82rem;color:var(--muted2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.1rem;}
+.c-val{font-weight:500;font-size:1rem;}
+
+.contact-form{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:3rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;}
+.form-group{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.35rem;}
+.form-group label{font-size:.88rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;}
+.form-group input,.form-group textarea,.form-group select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.95rem 1.1rem;color:var(--text);font-family:var(--font-b);font-size:1.02rem;outline:none;transition:border-color .2s,box-shadow .2s;cursor:none;}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,230,180,.1);}
+.form-group textarea{resize:vertical;min-height:125px;}
+.form-group select option{background:var(--surface2);}
+.char-count{font-size:.85rem;color:var(--muted2);text-align:right;margin-top:.3rem;}
+.form-submit{width:100%;background:var(--accent);color:var(--bg);padding:1.1rem;border:none;border-radius:8px;font-family:var(--font-h);font-weight:700;font-size:1.12rem;cursor:none;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 0 35px rgba(0,230,180,.18);position:relative;overflow:hidden;}
+.form-submit:hover{background:#00ffcc;transform:translateY(-2px);box-shadow:0 0 55px rgba(0,230,180,.35);}
+.btn-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:ripple .65s linear;pointer-events:none;}
+@keyframes ripple{to{transform:scale(4);opacity:0;}}
+
+/* NEWSLETTER */
+.newsletter-strip{background:linear-gradient(135deg,rgba(0,230,180,.05),rgba(0,170,255,.05));border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:4.5rem 6vw;display:flex;align-items:center;justify-content:space-between;gap:3rem;flex-wrap:wrap;}
+.nl-title{font-family:var(--font-h);font-size:1.7rem;font-weight:700;margin-bottom:.4rem;}
+.nl-sub{color:var(--muted);font-size:1.05rem;}
+.nl-form{display:flex;gap:.9rem;flex-wrap:wrap;}
+.nl-input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.9rem 1.3rem;color:var(--text);font-family:var(--font-b);font-size:1rem;outline:none;min-width:280px;transition:border-color .2s;cursor:none;}
+.nl-input:focus{border-color:var(--accent);}
+.nl-btn{background:var(--accent);color:var(--bg);border:none;border-radius:8px;padding:.9rem 2rem;font-family:var(--font-h);font-weight:700;font-size:1rem;cursor:none;transition:background .2s,transform .2s;}
+.nl-btn:hover{background:#00ffcc;transform:translateY(-2px);}
+
+/* FOOTER */
+footer{padding:4.5rem 6vw 2.5rem;border-top:1px solid var(--border);}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3.5rem;margin-bottom:3rem;}
+.f-logo{font-family:var(--font-h);font-size:1.55rem;font-weight:800;color:var(--accent);margin-bottom:.9rem;}
+.f-logo span{color:var(--text);}
+.footer-brand p{font-size:.98rem;color:var(--muted);line-height:1.75;max-width:280px;}
+.footer-col h4{font-family:var(--font-h);font-weight:700;font-size:1.05rem;margin-bottom:1.3rem;}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:.75rem;}
+.footer-col ul a{font-size:.98rem;color:var(--muted);text-decoration:none;transition:color .3s;cursor:none;}
+.footer-col ul a:hover{color:var(--accent);}
+.footer-bottom{padding-top:2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.footer-bottom p{font-size:.92rem;color:var(--muted2);}
+.footer-socials{display:flex;gap:1rem;}
+.social-btn{width:40px;height:40px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.05rem;text-decoration:none;transition:border-color .3s,transform .2s,background .3s;}
+.social-btn:hover{border-color:var(--accent);transform:translateY(-3px);background:rgba(0,230,180,.07);}
+
+/* TOAST */
+#toast{position:fixed;bottom:2.5rem;left:50%;transform:translateX(-50%) translateY(120px);background:var(--accent);color:var(--bg);padding:.95rem 2.5rem;border-radius:50px;font-family:var(--font-h);font-weight:700;font-size:1.02rem;z-index:9999;transition:transform .45s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* BACK TO TOP */
+#btt{position:fixed;bottom:2.5rem;right:2.5rem;width:50px;height:50px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.15rem;cursor:none;z-index:200;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s,border-color .3s;}
+#btt.show{opacity:1;transform:translateY(0);}
+#btt:hover{border-color:var(--accent);background:rgba(0,230,180,.08);}
+
+/* KEYFRAMES */
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* RESPONSIVE */
+@media(max-width:1000px){
+  #about,.contact-wrap,.faq-inner,.impact-inner,.mission-band,.footer-grid{grid-template-columns:1fr;gap:3rem;}
+  .stats-band{grid-template-columns:repeat(2,1fr);}
+  .about-visual{height:300px;}
+  .impact-cards{grid-template-columns:repeat(2,1fr);}
+  .nav-links{display:none;}
+  .newsletter-strip{flex-direction:column;}
+}
+@media(max-width:600px){
+  .stats-band{grid-template-columns:1fr;}
+  .impact-cards{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .testi-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+<div class="page-overlay" id="overlay"></div>
+<div id="toast">✓ Done!</div>
+<div id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Nex<span>Era</span></div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="return goTo('page1','hero')">Home</a></li>
+    <li><a href="#" onclick="return goTo('page1','about')">About</a></li>
+    <li><a href="#" onclick="return goTo('page1','tech')">Tech</a></li>
+    <li><a href="#" onclick="return goTo('page2','services')">Services</a></li>
+    <li><a href="#" onclick="return goTo('page2','testimonials')">Reviews</a></li>
+    <li><a href="#" onclick="return goTo('page2','contact')" class="nav-cta">Contact</a></li>
+  </ul>
+  <div id="nav-clock"></div>
+</nav>
+
+<!-- ══════════ PAGE 1 ══════════ -->
+<div id="page1" class="page active">
+
+  <section id="hero">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      <span id="typed-text"></span><span style="color:var(--accent);animation:blink 1s step-end infinite;">|</span>
+    </div>
+    <h1>Technology<br/>for a <em class="hi">Better</em><br/><span style="color:var(--muted2);">Future</span></h1>
+    <p class="hero-sub">Harnessing AI, clean energy, and human ingenuity to solve humanity's greatest challenges — from climate to healthcare, from connectivity to equity.</p>
+    <div class="hero-btns">
+      <a href="#" class="btn-primary" onclick="return goTo('page2','services')">🚀 Explore Solutions</a>
+      <a href="#" class="btn-ghost" onclick="return goTo('page1','about')">Learn More →</a>
+    </div>
+    <div class="scroll-hint"><div class="scroll-line"></div>scroll</div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span>Clean Energy AI</span><span>Precision Medicine</span><span>Smart Cities</span><span>Digital Inclusion</span><span>AgriTech</span><span>EdTech</span><span>Carbon Neutrality</span><span>Ocean Monitoring</span><span>Quantum Computing</span><span>Open Source AI</span>
+      <span>Clean Energy AI</span><span>Precision Medicine</span><span>Smart Cities</span><span>Digital Inclusion</span><span>AgriTech</span><span>EdTech</span><span>Carbon Neutrality</span><span>Ocean Monitoring</span><span>Quantum Computing</span><span>Open Source AI</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-band reveal">
+    <div class="stat"><span class="stat-num" data-target="2.4" data-suffix="B+">0</span><div class="stat-label">Lives Impacted</div><div class="stat-desc">Across 180+ countries</div></div>
+    <div class="stat"><span class="stat-num" data-target="94" data-suffix="%">0</span><div class="stat-label">Carbon Reduction Goal</div><div class="stat-desc">By 2035 roadmap</div></div>
+    <div class="stat"><span class="stat-num" data-target="180" data-suffix="+">0</span><div class="stat-label">Countries Reached</div><div class="stat-desc">Global deployment</div></div>
+    <div class="stat"><span class="stat-num" data-target="12" data-suffix="K">0</span><div class="stat-label">Engineers &amp; Scientists</div><div class="stat-desc">Building the future</div></div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="reveal-left">
+      <div class="tag">About NexEra</div>
+      <h2 class="section-title">Where Science Meets<br/><em class="hi">Purpose</em></h2>
+      <p class="about-body">NexEra was founded on a single belief: the most powerful tools ever created should serve humanity's most pressing needs. We bring together engineers, scientists, ethicists, and visionaries.</p>
+      <p class="about-body">From renewable energy grids powered by AI to precision medicine that reaches remote villages — every line of code carries a mission.</p>
+      <div class="about-pillars">
+        <div class="pillar"><span class="pillar-icon">🌿</span> Sustainability-first engineering</div>
+        <div class="pillar"><span class="pillar-icon">⚖️</span> Ethical AI by design</div>
+        <div class="pillar"><span class="pillar-icon">🤝</span> Open-source and community-driven</div>
+        <div class="pillar"><span class="pillar-icon">🔬</span> Research-backed innovation</div>
+      </div>
+      <a href="#" class="btn-ghost" onclick="return goTo('page2','services')">Our Work →</a>
+    </div>
+    <div class="about-visual reveal-right">
+      <div class="av-card av-main">
+        <div class="av-icon">🌍</div>
+        <div class="av-card-title">Global Impact Dashboard</div>
+        <div class="av-card-text">Real-time monitoring across 180+ countries</div>
+        <div class="mini-bar">
+          <div class="bar-row">Clean Energy <div class="bar-track"><div class="bar-fill" style="width:82%"></div></div> 82%</div>
+          <div class="bar-row">Healthcare AI <div class="bar-track"><div class="bar-fill" style="width:68%"></div></div> 68%</div>
+          <div class="bar-row">Education <div class="bar-track"><div class="bar-fill" style="width:91%"></div></div> 91%</div>
+          <div class="bar-row">Connectivity <div class="bar-track"><div class="bar-fill" style="width:74%"></div></div> 74%</div>
+        </div>
+      </div>
+      <div class="av-card av-float-1">
+        <div style="font-size:1.6rem;margin-bottom:.5rem">⚡</div>
+        <div class="av-card-title">4.2 GW</div>
+        <div class="av-card-text">Clean energy deployed this quarter</div>
+      </div>
+      <div class="av-card av-float-2">
+        <div style="font-size:1.6rem;margin-bottom:.5rem">🧬</div>
+        <div class="av-card-title">12M+ Patients</div>
+        <div class="av-card-text">AI-diagnosed this year</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSION BAND -->
+  <div class="mission-band reveal">
+    <div class="mission-quote">"The technology we build today becomes the world our children inherit tomorrow."</div>
+    <div class="mission-list">
+      <div class="mitem"><span class="mitem-icon">🎯</span><div><div class="mitem-title">Mission-Driven Development</div><div class="mitem-text">Every product starts with a problem that matters, not a market opportunity.</div></div></div>
+      <div class="mitem"><span class="mitem-icon">🔓</span><div><div class="mitem-title">Open by Default</div><div class="mitem-text">Our core tools are open-source because technology access is a human right.</div></div></div>
+      <div class="mitem"><span class="mitem-icon">🌐</span><div><div class="mitem-title">Global, Local Impact</div><div class="mitem-text">Global reach with hyper-local implementation, respecting culture and context.</div></div></div>
+    </div>
+  </div>
+
+  <!-- TECH -->
+  <section id="tech">
+    <div class="tech-header reveal">
+      <div class="tag">Technology Stack</div>
+      <h2 class="section-title">Built on the<br/><em class="hi2">Right Foundations</em></h2>
+      <p class="section-sub">Battle-tested, cutting-edge tools to ensure reliability at planet scale.</p>
+    </div>
+    <div class="tech-grid reveal">
+      <div class="tech-item"><span class="ti-icon">🤖</span><span class="ti-name">TensorFlow</span><span class="ti-sub">AI / ML</span></div>
+      <div class="tech-item"><span class="ti-icon">☁️</span><span class="ti-name">Kubernetes</span><span class="ti-sub">Infra</span></div>
+      <div class="tech-item"><span class="ti-icon">⛓️</span><span class="ti-name">Blockchain</span><span class="ti-sub">Trust Layer</span></div>
+      <div class="tech-item"><span class="ti-icon">📡</span><span class="ti-name">Satellite IoT</span><span class="ti-sub">Connectivity</span></div>
+      <div class="tech-item"><span class="ti-icon">🔐</span><span class="ti-name">Zero-Trust</span><span class="ti-sub">Security</span></div>
+      <div class="tech-item"><span class="ti-icon">⚛️</span><span class="ti-name">Quantum</span><span class="ti-sub">Computing</span></div>
+    </div>
+  </section>
+
+</div><!-- /page1 -->
+
+<!-- ══════════ PAGE 2 ══════════ -->
+<div id="page2" class="page">
+
+  <!-- SERVICES -->
+  <section id="services" style="padding-top:8rem">
+    <div class="services-header reveal">
+      <div class="tag">What We Do</div>
+      <h2 class="section-title">Solutions That <em class="hi">Scale</em></h2>
+      <p class="section-sub">Six pillars of technology, one shared mission: a world where progress leaves no one behind.</p>
+    </div>
+    <div class="services-grid reveal">
+      <div class="service-card"><span class="s-num">01</span><span class="s-icon">☀️</span><div class="s-title">Clean Energy AI</div><p class="s-desc">ML models that optimise solar, wind, and grid storage in real time — reducing waste and maximising renewable output globally.</p><div class="s-tags"><span class="s-tag">ML</span><span class="s-tag">IoT</span><span class="s-tag">Grid AI</span></div><span class="s-arrow">Explore →</span></div>
+      <div class="service-card"><span class="s-num">02</span><span class="s-icon">🧬</span><div class="s-title">Precision Medicine</div><p class="s-desc">AI-assisted diagnostics and drug discovery that bring world-class healthcare to rural clinics and under-resourced hospitals.</p><div class="s-tags"><span class="s-tag">AI</span><span class="s-tag">Genomics</span><span class="s-tag">Diagnostics</span></div><span class="s-arrow">Explore →</span></div>
+      <div class="service-card"><span class="s-num">03</span><span class="s-icon">🌱</span><div class="s-title">AgriTech &amp; Food Security</div><p class="s-desc">Smart sensors, satellite data, and predictive analytics to help farmers grow more with less — feeding billions sustainably.</p><div class="s-tags"><span class="s-tag">Satellite</span><span class="s-tag">Sensors</span><span class="s-tag">Prediction</span></div><span class="s-arrow">Explore →</span></div>
+      <div class="service-card"><span class="s-num">04</span><span class="s-icon">📡</span><div class="s-title">Digital Inclusion</div><p class="s-desc">Low-orbit satellite mesh networks and offline-first software that close the digital divide in the world's most disconnected communities.</p><div class="s-tags"><span class="s-tag">LEO Sat</span><span class="s-tag">Mesh Net</span><span class="s-tag">Offline AI</span></div><span class="s-arrow">Explore →</span></div>
+      <div class="service-card"><span class="s-num">05</span><span class="s-icon">🏙️</span><div class="s-title">Smart Cities</div><p class="s-desc">Integrated urban intelligence — adaptive traffic, waste reduction, energy optimisation — turning cities into sustainability labs.</p><div class="s-tags"><span class="s-tag">Urban AI</span><span class="s-tag">Digital Twin</span><span class="s-tag">Edge</span></div><span class="s-arrow">Explore →</span></div>
+      <div class="service-card"><span class="s-num">06</span><span class="s-icon">🎓</span><div class="s-title">EdTech Platforms</div><p class="s-desc">Adaptive AI learning systems that personalise education for every child regardless of language, location, or learning style.</p><div class="s-tags"><span class="s-tag">Adaptive AI</span><span class="s-tag">NLP</span><span class="s-tag">Multi-lang</span></div><span class="s-arrow">Explore →</span></div>
+    </div>
+  </section>
+
+  <!-- IMPACT -->
+  <section id="impact">
+    <div class="impact-inner">
+      <div class="reveal-left">
+        <div class="impact-live-badge"><span class="live-dot"></span> Live Data</div>
+        <div class="tag">Real-Time Impact</div>
+        <h2 class="section-title">Numbers That<br/><em class="hi3">Matter</em></h2>
+        <p class="section-sub">Our dashboards run 24/7. Every metric updates dynamically from the field.</p>
+        <a href="#" class="btn-ghost" onclick="return goTo('page2','contact')">Partner With Us →</a>
+      </div>
+      <div class="impact-cards reveal">
+        <div class="impact-card"><div class="ic-val" id="ic1">0</div><div class="ic-label">Trees Planted (M)</div><div class="ic-bar"><div class="ic-fill" style="width:78%"></div></div><div class="ic-trend trend-up">▲ 12% this month</div></div>
+        <div class="impact-card"><div class="ic-val" id="ic2">0</div><div class="ic-label">CO₂ Saved (Mt)</div><div class="ic-bar"><div class="ic-fill" style="width:65%"></div></div><div class="ic-trend trend-up">▲ 8% this month</div></div>
+        <div class="impact-card"><div class="ic-val" id="ic3">0</div><div class="ic-label">Patients Served (M)</div><div class="ic-bar"><div class="ic-fill" style="width:83%"></div></div><div class="ic-trend trend-up">▲ 21% this quarter</div></div>
+        <div class="impact-card"><div class="ic-val" id="ic4">0</div><div class="ic-label">Students Reached (M)</div><div class="ic-bar"><div class="ic-fill" style="width:70%"></div></div><div class="ic-trend trend-up">▲ 15% this year</div></div>
+        <div class="impact-card"><div class="ic-val" id="ic5">0</div><div class="ic-label">GW Clean Energy</div><div class="ic-bar"><div class="ic-fill" style="width:55%"></div></div><div class="ic-trend trend-up">▲ 5% this quarter</div></div>
+        <div class="impact-card"><div class="ic-val" id="ic6">0</div><div class="ic-label">Villages Connected</div><div class="ic-bar"><div class="ic-fill" style="width:60%"></div></div><div class="ic-trend trend-up">▲ 30% this year</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <div class="testi-header reveal">
+      <div class="tag">Testimonials</div>
+      <h2 class="section-title">Voices of <em class="hi">Change</em></h2>
+      <p class="section-sub">From the people building the future alongside us.</p>
+    </div>
+    <div class="testi-grid reveal">
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">NexEra's clean energy AI reduced our grid waste by 38% in just six months. It's not a product — it's a mission partner.</p><div class="testi-author"><div class="testi-avatar">AK</div><div><div class="testi-name">Arjun Krishnamurthy</div><div class="testi-role">CTO, SunGrid India · Bengaluru</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">As a rural doctor in Rajasthan, NexEra's AI diagnostics gave me capabilities I could never afford. 3,000 patients and counting.</p><div class="testi-author"><div class="testi-avatar">PS</div><div><div class="testi-name">Dr. Priya Sharma</div><div class="testi-role">Rural Physician · Jaipur, Rajasthan</div></div></div></div>
+      <div class="testi-card"><div class="testi-stars">★★★★★</div><p class="testi-text">Our students in Tamil Nadu went from zero internet to personalised AI tutors. NexEra's EdTech changed what's possible.</p><div class="testi-author"><div class="testi-avatar">VM</div><div><div class="testi-name">Vijay Murugan</div><div class="testi-role">Principal · ZP School, Tamil Nadu</div></div></div></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="faq-inner">
+      <div class="reveal-left">
+        <div class="tag">FAQ</div>
+        <h2 class="section-title">Frequently<br/><em class="hi">Asked</em></h2>
+        <p class="section-sub">Answers to the questions we hear most from partners, researchers, and governments.</p>
+        <a href="#" class="btn-ghost" onclick="return goTo('page2','contact')">Still curious? →</a>
+      </div>
+      <div class="faq-list reveal-right">
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Is NexEra open source?<span class="faq-chevron">▾</span></button><div class="faq-a">Yes — our core platforms are fully open-source. We believe technology access is a right. Enterprise tiers exist for custom deployments and SLA support.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">How do I partner with NexEra?<span class="faq-chevron">▾</span></button><div class="faq-a">Fill out the contact form, select your area of interest, and our India team will reach out within 48 hours. We work with governments, NGOs, and private sector alike.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">What is NexEra's presence in India?<span class="faq-chevron">▾</span></button><div class="faq-a">India is our largest market and home to our Asia-Pacific HQ in Bengaluru. We have active programmes in Tamil Nadu, Rajasthan, Maharashtra, and Odisha — covering 2,000+ villages.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">Does NexEra work with governments?<span class="faq-chevron">▾</span></button><div class="faq-a">Absolutely. We have active MoUs with several state governments in India and partnerships with national ministries in 40+ countries for digital infrastructure and renewables.</div></div>
+        <div class="faq-item"><button class="faq-q" onclick="toggleFaq(this)">How is the AI ethically governed?<span class="faq-chevron">▾</span></button><div class="faq-a">NexEra maintains an independent AI Ethics Board. All deployments undergo bias audits, community consultations, and ongoing explainability reviews.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <div class="newsletter-strip reveal">
+    <div>
+      <div class="nl-title">Stay in the loop 📬</div>
+      <div class="nl-sub">Monthly updates on technology, impact, and what's next from India.</div>
+    </div>
+    <div class="nl-form">
+      <input type="email" class="nl-input" id="nl-email" placeholder="your@email.com"/>
+      <button class="nl-btn" onclick="subscribeNL()">Subscribe</button>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-wrap">
+      <div class="reveal-left">
+        <div class="tag">Get In Touch</div>
+        <h2 class="section-title">Let's Build <em class="hi">Together</em></h2>
+        <p class="contact-body">Have a mission, a challenge, or a spark of an idea? Our India team is ready. The future doesn't build itself — but we can build it with you.</p>
+
+        <div class="india-map-card">
+          <div class="india-flag">🇮🇳</div>
+          <div class="india-info">
+            <div class="country">India — Asia-Pacific HQ</div>
+            <div class="city">Bengaluru, Karnataka · 560034</div>
+            <div class="ist-time" id="india-time">IST loading…</div>
+          </div>
+        </div>
+
+        <div class="contact-info">
+          <div class="c-item">
+            <div class="c-icon">📍</div>
+            <div><div class="c-label">Address</div><div class="c-val">NexEra India, Koramangala 5th Block, Bengaluru — 560034, Karnataka, India</div></div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon">✉️</div>
+            <div><div class="c-label">Email</div><div class="c-val">india@nexera.future</div></div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon">📞</div>
+            <div><div class="c-label">Phone (India)</div><div class="c-val">+91 80 4567 8900</div></div>
+          </div>
+          <div class="c-item">
+            <div class="c-icon">🕐</div>
+            <div><div class="c-label">Office Hours</div><div class="c-val">Mon – Fri · 9:00 AM – 6:30 PM IST</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form reveal-right">
+        <div class="form-row">
+          <div class="form-group"><label>First Name *</label><input type="text" id="fname" placeholder="Arjun"/></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="lname" placeholder="Kumar"/></div>
+        </div>
+        <div class="form-group"><label>Email Address *</label><input type="email" id="email" placeholder="arjun@example.com"/></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="phone" placeholder="+91 98765 43210"/></div>
+        <div class="form-group">
+          <label>Area of Interest</label>
+          <select id="interest">
+            <option value="">Select a focus area…</option>
+            <option>Clean Energy AI</option><option>Precision Medicine</option>
+            <option>AgriTech &amp; Food Security</option><option>Digital Inclusion</option>
+            <option>Smart Cities</option><option>EdTech Platforms</option>
+            <option>Government Partnership</option><option>Investment / Funding</option>
+            <option>Research Collaboration</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Your Message *</label>
+          <textarea id="message" placeholder="Tell us about your vision or challenge…" oninput="updateCharCount(this)"></textarea>
+          <div class="char-count"><span id="charCount">0</span> / 500</div>
+        </div>
+        <button class="form-submit" id="submitBtn" onclick="submitForm(event)">Send Message ➔</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="f-logo">Nex<span>Era</span></div>
+        <p>Building technology with purpose — for a planet that thrives, not just survives. Headquartered in Bengaluru, India.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#" onclick="return goTo('page1','about')">About Us</a></li>
+          <li><a href="#" onclick="return goTo('page1','tech')">Our Tech</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Solutions</h4>
+        <ul>
+          <li><a href="#" onclick="return goTo('page2','services')">Clean Energy</a></li>
+          <li><a href="#" onclick="return goTo('page2','services')">Healthcare AI</a></li>
+          <li><a href="#" onclick="return goTo('page2','services')">Smart Cities</a></li>
+          <li><a href="#" onclick="return goTo('page2','services')">EdTech</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="#" onclick="return goTo('page2','contact')">India HQ</a></li>
+          <li><a href="#">GitHub</a></li>
+          <li><a href="#">LinkedIn</a></li>
+          <li><a href="#">Twitter / X</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 NexEra Technologies Pvt. Ltd. · Koramangala, Bengaluru, Karnataka · India</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn">🐦</a>
+        <a href="#" class="social-btn">💼</a>
+        <a href="#" class="social-btn">🐙</a>
+        <a href="#" class="social-btn">📷</a>
+      </div>
+    </div>
+  </footer>
+
+</div><!-- /page2 -->
+
+<script>
+/* CURSOR */
+const dot=document.getElementById('cur-dot'),ring=document.getElementById('cur-ring'),body=document.body;
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,input,textarea,select,.service-card,.stat,.c-item,.pillar,.tech-item,.testi-card,.mitem').forEach(el=>{
+  el.addEventListener('mouseenter',()=>body.classList.add('cur-hover'));
+  el.addEventListener('mouseleave',()=>body.classList.remove('cur-hover'));
+});
+
+/* PROGRESS BAR */
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement,pct=(h.scrollTop)/((h.scrollHeight)-h.clientHeight)*100;
+  document.getElementById('progress-bar').style.width=pct+'%';
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>50);
+  document.getElementById('btt').classList.toggle('show',window.scrollY>400);
+});
+
+/* TYPED */
+const phrases=['Innovating for good.','Building for all.','Coding with conscience.','Powering clean futures.','Healing with data.'];
+let pi=0,ci=0,deleting=false;
+const typedEl=document.getElementById('typed-text');
+function typeLoop(){
+  const phrase=phrases[pi];
+  if(!deleting){typedEl.textContent=phrase.slice(0,++ci);if(ci===phrase.length){deleting=true;setTimeout(typeLoop,1800);return;}}
+  else{typedEl.textContent=phrase.slice(0,--ci);if(ci===0){deleting=false;pi=(pi+1)%phrases.length;}}
+  setTimeout(typeLoop,deleting?40:72);
+}
+typeLoop();
+
+/* CLOCKS */
+function updateClocks(){
+  const now=new Date();
+  document.getElementById('nav-clock').textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  try{
+    const ist=new Date(now.toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
+    document.getElementById('india-time').textContent='IST — '+ist.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }catch(e){}
+}
+updateClocks();setInterval(updateClocks,1000);
+
+/* PAGE NAV */
+function goTo(pageId,sectionId){
+  const ov=document.getElementById('overlay');
+  ov.classList.add('active');
+  setTimeout(()=>{
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    window.scrollTo({top:0,behavior:'instant'});
+    setTimeout(()=>{
+      const el=document.getElementById(sectionId);
+      if(el)el.scrollIntoView({behavior:'smooth'});
+      ov.classList.remove('active');
+      observeReveal();startCounters();
+    },100);
+  },350);
+  return false;
+}
+
+/* REVEAL */
+function observeReveal(){
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}});
+  },{threshold:.1});
+  document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el=>io.observe(el));
+}
+observeReveal();
+
+/* COUNTERS */
+function animCount(el,target,isDecimal,suffix){
+  const dur=2100;let start=null;
+  (function step(ts){
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/dur,1),ease=1-(1-p)**3,val=ease*target;
+    el.textContent=(isDecimal?val.toFixed(1):Math.round(val))+(suffix||'');
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=(isDecimal?target.toFixed(1):target)+(suffix||'');
+  })(performance.now());
+}
+function startCounters(){
+  document.querySelectorAll('.stat-num[data-target]').forEach(el=>{
+    const io=new IntersectionObserver(es=>{
+      if(es[0].isIntersecting){animCount(el,parseFloat(el.dataset.target),String(el.dataset.target).includes('.'),el.dataset.suffix||'');io.unobserve(el);}
+    },{threshold:.5});
+    io.observe(el);
+  });
+  [{id:'ic1',v:142,s:'M'},{id:'ic2',v:38,s:'Mt'},{id:'ic3',v:12,s:'M'},
+   {id:'ic4',v:89,s:'M'},{id:'ic5',v:4.2,s:'GW'},{id:'ic6',v:22,s:'K'}].forEach(({id,v,s})=>{
+    const el=document.getElementById(id);if(!el)return;
+    const io=new IntersectionObserver(es=>{
+      if(es[0].isIntersecting){animCount(el,v,String(v).includes('.'),s);io.unobserve(el);}
+    },{threshold:.3});
+    io.observe(el);
+  });
+}
+startCounters();
+
+/* LIVE IMPACT PULSE — random small fluctuations every 4s */
+const liveVals=[{id:'ic1',base:142},{id:'ic2',base:38},{id:'ic3',base:12},{id:'ic4',base:89},{id:'ic5',base:4.2},{id:'ic6',base:22}];
+setInterval(()=>{
+  liveVals.forEach(({id,base})=>{
+    const el=document.getElementById(id);if(!el)return;
+    const isD=String(base).includes('.');
+    const suffix=el.textContent.replace(/[\d.]/g,'');
+    const noise=(Math.random()-.3)*base*.015;
+    const newVal=Math.max(0,base+noise);
+    el.textContent=(isD?newVal.toFixed(1):Math.round(newVal))+suffix;
+  });
+},4000);
+
+/* FAQ */
+function toggleFaq(btn){
+  const item=btn.closest('.faq-item'),isOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));
+  if(!isOpen)item.classList.add('open');
+}
+
+/* CHAR COUNT */
+function updateCharCount(el){
+  if(el.value.length>500)el.value=el.value.slice(0,500);
+  document.getElementById('charCount').textContent=el.value.length;
+}
+
+/* FORM */
+function submitForm(e){
+  const btn=document.getElementById('submitBtn');
+  const fname=document.getElementById('fname').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const msg=document.getElementById('message').value.trim();
+  if(!fname||!email||!msg){
+    btn.style.background='#ff6b35';btn.textContent='⚠ Please fill all required fields';
+    setTimeout(()=>{btn.style.background='';btn.textContent='Send Message ➔';},2500);return;
+  }
+  if(!/\S+@\S+\.\S+/.test(email)){
+    btn.style.background='#ff6b35';btn.textContent='⚠ Enter a valid email';
+    setTimeout(()=>{btn.style.background='';btn.textContent='Send Message ➔';},2500);return;
+  }
+  btn.textContent='Sending…';btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent='✓ Message Sent!';btn.style.background='#00c896';
+    showToast('✓ Message sent! Our Bengaluru team will reach out soon.');
+    ['fname','lname','email','phone','message'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    document.getElementById('interest').value='';
+    document.getElementById('charCount').textContent='0';
+    setTimeout(()=>{btn.textContent='Send Message ➔';btn.style.background='';btn.disabled=false;},3500);
+  },1400);
+  /* ripple */
+  const rect=btn.getBoundingClientRect(),rp=document.createElement('span');
+  rp.className='btn-ripple';
+  const sz=Math.max(btn.offsetWidth,btn.offsetHeight)*2;
+  rp.style.cssText=`width:${sz}px;height:${sz}px;top:${e.clientY-rect.top-sz/2}px;left:${e.clientX-rect.left-sz/2}px`;
+  btn.appendChild(rp);setTimeout(()=>rp.remove(),700);
+}
+
+/* NEWSLETTER */
+function subscribeNL(){
+  const v=document.getElementById('nl-email').value.trim();
+  if(!/\S+@\S+\.\S+/.test(v)){showToast('⚠ Please enter a valid email.');return;}
+  showToast('✓ Subscribed! Welcome to the NexEra community 🇮🇳');
+  document.getElementById('nl-email').value='';
+}
+
+/* TOAST */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),4500);
+}
+</script>
+</body>
+</html>
